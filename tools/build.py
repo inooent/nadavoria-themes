@@ -6,23 +6,26 @@ set NADAVORIA_EXE to a nadavoria.exe that knows `--check-theme`. Needs Microsoft
 A theme is `about.txt` (its name, and a line about it), `look.json`, and either `draw.js` or pixel art:
 `scene.px`, `sprites.px`, perhaps `passing.px`, and `pixel.json` with what these do not say, which is
 the rest of `PixelArt` in the app's src/pack.rs. It ends with an error if anything is missing or wrong.
+Once all are built and fine, `out/index.json` lists them for the app.
 """
-import json, os, subprocess, sys, tempfile, zlib
+import hashlib, json, os, subprocess, sys, tempfile, zlib
 from pathlib import Path
 
+import pixels
 from record import picture, record
 
 ROOT = Path(__file__).parent.parent
 OUT = ROOT / "out"
 
 
-def title(folder):
-    return folder.joinpath("about.txt").read_text("utf8").splitlines()[0]
+def about(folder):
+    """The theme's name, and the line about it."""
+    return folder.joinpath("about.txt").read_text("utf8").splitlines()[:2]
 
 
 def pack(folder):
     read = lambda f: json.loads((folder / f).read_text("utf8"))
-    theme = {"format": 1, "id": folder.name, "name": title(folder), "heavy": False, "look": read("look.json")}
+    theme = {"format": 1, "id": folder.name, "name": about(folder)[0], "heavy": False, "look": read("look.json")}
     if (folder / "draw.js").exists():
         theme["drawn"] = json.loads(record(folder))
         theme["heavy"] = "scene" in theme["drawn"]
@@ -49,33 +52,46 @@ def check(exe, files):
     return r.returncode == 0 and not silent
 
 
+def index(themes):
+    """The list that the app reads: light themes first, then by name."""
+    entries = []
+    for theme in sorted(themes, key=lambda t: (t["heavy"], t["name"])):
+        id = theme["id"]
+        data = (OUT / f"{id}.theme").read_bytes()
+        entries.append({"id": id, "name": theme["name"], "about": about(ROOT / "themes" / id)[1], "heavy": theme["heavy"], "file": f"{id}.theme",
+                        "size": len(data), "sha256": hashlib.sha256(data).hexdigest(), "picture": f"{id}.jpg"})
+    (OUT / "index.json").write_text(json.dumps({"format": 1, "themes": entries}, ensure_ascii=False, indent=1) + "\n", "utf8", newline="\n")
+
+
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf8")
     exe = os.environ.get("NADAVORIA_EXE") or sys.exit("Set NADAVORIA_EXE to the program that checks the themes.")
     # The app names a theme by its title, so two of the same could not be told apart. All are looked at, built now or not.
     titles = {}
     for folder in sorted((ROOT / "themes").iterdir()):
-        other = titles.setdefault(title(folder), folder)
+        other = titles.setdefault(about(folder)[0], folder)
         if other != folder:
-            sys.exit(f"{other} and {folder} are both called {title(folder)}.")
+            sys.exit(f"{other} and {folder} are both called {about(folder)[0]}.")
     ids = list(dict.fromkeys(sys.argv[1:])) or sorted(p.name for p in (ROOT / "themes").iterdir())
     OUT.mkdir(exist_ok=True)
+    (OUT / "index.json").unlink(missing_ok=True)
     for id in ids:
         for kind in ("theme", "jpg"):
             (OUT / f"{id}.{kind}").unlink(missing_ok=True)
-    files, bare = {}, []
+    files, built = {}, []
     for id in ids:
         folder, file = ROOT / "themes" / id, OUT / f"{id}.theme"
         theme = pack(folder)
         file.write_bytes(zlib.compress(json.dumps(theme, ensure_ascii=False, separators=(",", ":")).encode(), 9))
         print(f"{file}: {file.stat().st_size / 1024:.1f} KB")
         files[theme["name"]] = file
+        built.append(theme)
         if "drawn" in theme:
             # A scene has no room beside the page in a smaller window.
             picture(folder, OUT / f"{id}.jpg", 1100 if theme["heavy"] else 800)
         else:
-            bare.append(id)
+            pixels.picture(folder, OUT / f"{id}.jpg")
     fine = check(exe, files)
-    if bare:
-        print(f"No shop picture of {', '.join(bare)}: nothing here pictures pixel art yet.")
-    sys.exit(0 if fine and not bare else 1)
+    if fine and not sys.argv[1:]:
+        index(built)
+    sys.exit(0 if fine else 1)
