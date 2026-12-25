@@ -77,7 +77,7 @@ THEMES.push({
       crown([...right?[[44,5],[66,7],[46,5]]:[[52,7],[60,8],[44,5]],[50,4],[44,2.5],[40,1.5]],C.mauve,44);
       // The front sheet; its edge dips where the others show
       sheet(g,'M5.5 88V25C5.5 13 13 6 25 5.5C60 4 92 7.5 128 6S190 2.5 236 3.5S320 .6 380 .6H1300','V88Z',C.page,{lift:.6,cut:1});
-      const foot=(y,list,fill,calm,dark)=>sheet(g,crests(-6,y,list,1300,calm),'V96H-6Z',fill,{lift:.35,thin:.9});
+      const foot=(y,list,fill,calm)=>sheet(g,crests(-6,y,list,1300,calm),'V96H-6Z',fill,{lift:.35,thin:.9});
       // Under the cover, the title and the times they lie low; only the last 125 at the right end are free of these.
       foot(80.5,right?[[62,9],[56,6]]:[],C.peach,[48,1.4]);
       foot(83,right?[[46,7],[60,6]]:[],C.rose,[54,1.4]);
@@ -94,10 +94,14 @@ THEMES.push({
 
   // 1200 x 600 from the window's lower edge: a paper theatre. All but the outer 12 lies under words.
   float(g){
+    // The window may be as high as its screen; this is enough for a 4K one on end. Above what most windows show
+    // everything goes on up to here from `y`, in steps that grow from `step` to `most`.
+    const top=-3400,rise=(y,step,most)=>{const l=[];while(y>top){y-=step=Math.min(most,step*1.12);l.unshift(n(y))}return l};
     const end=(g,right)=>{
       // Clouds at the sides, wider the higher the window: light paper before a rosy sky, without a cut, for lyrics lie on them.
-      const bank=(k,from,big,fill)=>{const a=[[k(from),from]];let y=from,i=0;while(y<610){y+=big*(.8+.45*((i++*.618)%1))*(1.15-y/1400);a.push([k(y),n(y),.6])}
-        P(g,lobes(a)+'V640H-20V-60Z',{fill})};
+      const bank=(k,from,big,fill)=>{const wide=y=>k(Math.max(y,180)),a=[...rise(from,big,190).map((y,i)=>[n(wide(y)+i%3*9-9),y,.6]),[wide(from),from,.6]];let y=from,i=0;
+        while(y<610){y+=big*(.8+.45*((i++*.618)%1))*(1.15-y/1400);a.push([wide(y),n(y),.6])}
+        P(g,lobes(a)+`V640H-20V${top}Z`,{fill})};
       bank(y=>n(20+(600-y)*(right?.27:.2)),-40,66,'#fcf0e5');
       bank(y=>n(8+(600-y)*(right?.17:.12)),-60,54,'#fffaf4');
       // The sea. Lyrics end at 554 at the lowest and the song's name lies from 567 to 581: cuts run only between
@@ -109,11 +113,13 @@ THEMES.push({
       foot(562.5,[[80,7],[104,8],[72,6],[92,7.5],[76,5.5]],'#f6d6c6',[84,5],.35);
       foot(567,[[40,3.5],[80,6],[98,6],[66,5]],'#f4d1c1',[78,4],.2);
       // The frame, three sheets deep; at the foot it goes on as sea. Words begin 16 from the sides.
-      const frame=(x,y,big,shift,fill,list,calm,dark=1.3)=>{const a=[];for(let v=-30-shift;v<y-6;v+=big)a.push([x,n(v),.62]);
-        sheet(g,lobes(a)+`L${x} ${y}`+crests(x,y,list,600,calm).replace(/^M[^c]*/,''),'V640H-20V-60Z',fill,{lift:.16,dark,cut:.9,thin:.9})};
+      // Longer lobes are flatter, so that all stand out as far.
+      const frame=(x,y,big,shift,fill,list,calm,dark=1.3)=>{const from=-30-shift,up=[...rise(from,big,64),from],a=up.map((v,i)=>[x,v,i?(v-up[i-1])/61+3.8/(v-up[i-1]):0]);
+        for(let v=from+big;v<y-6;v+=big)a.push([x,n(v),.62]);
+        sheet(g,lobes(a)+`L${x} ${y}`+crests(x,y,list,600,calm).replace(/^M[^c]*/,''),`V640H-20V${top}Z`,fill,{lift:.16,dark,cut:.9,thin:.9})};
       frame(6,586.5,31,0,'#f2c9b6',[[52,4],[70,4.5],[48,3.5],[64,4]],[58,3],.4);
       frame(2.5,593.5,30,14,C.pink,[[60,4],[74,4.5],[56,3.5],[68,4]],[64,3]);
       frame(-1.5,598.5,30,23,C.mauve,[[50,4],[66,4.5],[58,4],[70,3.5]],[60,3])};
-    P(g,'M0 0H1200V600H0Z',{fill:'#f9e9dc'});
+    P(g,`M0 ${top}H1200V600H0Z`,{fill:'#f9e9dc'});
     end(g,false);end(flip(g,1200),true)}
 })})();
