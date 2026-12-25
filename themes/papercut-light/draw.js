@@ -48,11 +48,15 @@ THEMES.push({
     const wave=(a,b,c,d=0)=>x=>a+b*Math.sin(x/c+d)+b*.4*Math.sin(x/c*2.3+d*2),R=rng(11);
     const trees=(from,to,least,most,gap)=>{const l=[];for(let x=from;x<to;){const h=least+R()*(most-least);x+=h*.3;l.push([n(x),n(h)]);x+=h*.3+R()*gap}return l};
     const hill=(f,t,fill,dark)=>sheet(g,wood(f,-20,3860,t,20),'V2200H-20Z',fill,{lift:1.6,dark,cut:.38});
-    hill(wave(1520,56,330,.4),[],'#f8eee0',.2);
-    hill(wave(1720,44,260,2),[],'#f7ead9',.24);
-    lighthouse(g,3700,1842,120,['#f9efe1','#f4e4d4','#efd9ca','#e9d3c4'],.2);
-    hill(wave(1858,30,210,4.1),[...trees(3300,3440,40,70,60),...trees(3740,3830,50,90,30)],'#f6e6d5',.22);
-    hill(wave(1955,22,170,1),[...trees(2560,2660,34,56,40),...trees(3130,3260,36,70,40)],'#f4e1d0',.22);
+    // Pines and the lighthouse are only a shade, for lyrics may lie on them.
+    const pines=(f,l,fill)=>P(g,l.map(([x,h])=>'M'+pts(pine(x,f(x)+4,h))+'Z').join(''),{fill});
+    const far=wave(1520,56,330,.4),mid=wave(1720,44,260,2),near=wave(1858,30,210,4.1),shore=wave(1955,22,170,1);
+    hill(far,[],'#f8eee0',.2);
+    hill(mid,[],'#f7ead9',.24);
+    lighthouse(g,3786,1846,116,['#f9eee0','#f5e6d6','#f3dfcf','#f1dccb'],0);pines(near,[...trees(3390,3500,40,70,40),...trees(3660,3740,46,80,30)],'#f5e5d3');
+    hill(near,[],'#f6e6d5',.22);
+    pines(shore,[...trees(2560,2660,34,56,40),...trees(3080,3200,36,66,40)],'#f4e1cf');
+    hill(shore,[],'#f4e1d0',.22);
     fibres(g,R,420,1900,1000,3840,2030,.07);
     // The sea, as wide as any window
     const sea=(y,w,h,fill,o)=>{const l=[];for(let x=-60;x<3900;){const k=w*(.75+R()*.5);l.push([n(k),n(h*(.65+R()*.5))]);x+=k}sheet(g,crests(-60,y,l),'V2200H-60Z',fill,o)};
@@ -73,11 +77,11 @@ THEMES.push({
       crown([...right?[[44,5],[66,7],[46,5]]:[[52,7],[60,8],[44,5]],[50,4],[44,2.5],[40,1.5]],C.mauve,44);
       // The front sheet; its edge dips where the others show
       sheet(g,'M5.5 88V25C5.5 13 13 6 25 5.5C60 4 92 7.5 128 6S190 2.5 236 3.5S320 .6 380 .6H1300','V88Z',C.page,{lift:.6,cut:1});
-      fibres(g,rng(right?5:3),70,14,14,1290,84);
-      const foot=(y,list,fill,calm)=>sheet(g,crests(-6,y,list,1300,calm),'V96H-6Z',fill,{lift:.55});
-      foot(73,[...right?[[70,5,1],[62,7,1],[64,6,1]]:[[64,6],[58,7,1],[74,7,2]],[60,5,1.5],[52,4,1.5],[60,3,1.5]],C.peach,[48,1.6]);
-      foot(78,[...right?[[48,6],[66,7,1],[64,5,1]]:[[58,5],[52,7],[68,6,2]],[50,5,1],[62,3.5,1],[54,3]],C.rose,[54,1.5]);
-      foot(83,[...right?[[62,6],[50,5],[64,5,1]]:[[50,5],[70,6],[56,5,1]],[64,3.5],[52,3,1],[48,2]],C.mauve,[56,1.2]);
+      const foot=(y,list,fill,calm)=>sheet(g,crests(-6,y,list,1300,calm),'V96H-6Z',fill,{lift:.35,thin:.9});
+      // Under the cover, the title and the times they lie low; only the last 125 at the right end are free of these.
+      foot(80.5,right?[[62,9],[56,6]]:[],C.peach,[48,1.4]);
+      foot(83,right?[[46,7],[60,6]]:[],C.rose,[54,1.4]);
+      foot(85.5,right?[[58,5],[52,4]]:[],C.mauve,[56,1.2]);
       line(g,'M24 .7A23.3 23.3 0 0 0 .7 24V64A23.3 23.3 0 0 0 24 87.300H1300','#fffaf3',1.3,.8)};
     end(g,false);end(flip(g,2600),true)},
 
@@ -91,19 +95,21 @@ THEMES.push({
   // 1200 x 600 from the window's lower edge: a paper theatre. All but the outer 12 lies under words.
   float(g){
     const end=(g,right)=>{
-      // Banks of cloud at the sides, wider the higher the window
-      const bank=(k,from,big,fill,o)=>{const a=[[k(from),from]];let y=from,i=0;while(y<610){y+=big*(.8+.45*((i++*.618)%1))*(1.15-y/1400);a.push([k(y),n(y),.6])}
-        sheet(g,lobes(a),`V640H-20V-60Z`,fill,o)};
-      bank(y=>n(13+(600-y)*(right?.25:.13)),-40,58,'#f9ecdd',{dark:.28,cut:.85});
-      bank(y=>n(5+(600-y)*(right?.15:.07)),-60,50,'#f8e5d4',{dark:.28,cut:.85});
-      const foot=(y,list,fill,calm,o)=>sheet(g,crests(-20,y,list,600,calm),'V640H-20Z',fill,o);
-      foot(548,[[80,14,3],[110,22,5],[86,14,6],[96,11,6],[84,8,4]],'#f8e4d4',[84,4],{lift:.9,dark:.28});
-      foot(566,[[96,15,2],[74,12,3],[90,11,4],[72,7,3]],'#f7dac8',[78,3.5],{lift:.8,dark:.35});
-      foot(582,[[66,9,1],[86,11,2],[70,7,1]],'#f4cfbb',[72,3],{lift:.7,dark:.25});
-      // The frame, two sheets deep, 12 wide at most
+      // Clouds at the sides, wider the higher the window, and the sea are mere shades: no cut and no shadow runs through words.
+      const shade=(p,d,fill)=>P(p,d,{fill});
+      const bank=(k,from,big,fill)=>{const a=[[k(from),from]];let y=from,i=0;while(y<610){y+=big*(.8+.45*((i++*.618)%1))*(1.15-y/1400);a.push([k(y),n(y),.6])}
+        shade(g,lobes(a)+'V640H-20V-60Z',fill)};
+      bank(y=>n(20+(600-y)*(right?.25:.13)),-40,58,'#fbf4e9');
+      bank(y=>n(9+(600-y)*(right?.15:.07)),-60,50,'#fcf7ee');
+      const foot=(y,list,fill,calm)=>shade(g,crests(-20,y,list,600,calm)+'V640H-20Z',fill);
+      foot(548,[[80,14,3],[110,22,5],[86,14,6],[96,11,6],[84,8,4]],'#f9ecdd',[84,4]);
+      foot(566,[[96,15,2],[74,12,3],[90,11,4],[72,7,3]],'#f8e7d7',[78,3.5]);
+      foot(582,[[66,9,1],[86,11,2],[70,7,1]],'#f7e2d1',[72,3]);
+      // The frame, three sheets deep. Words begin 16 from the sides.
       const frame=(x,y,big,shift,fill,list,calm)=>{const a=[];for(let v=-30-shift;v<y-6;v+=big)a.push([x,n(v),.62]);
-        sheet(g,lobes(a)+`L${x} ${y}`+crests(x,y,list,600,calm).replace(/^M[^c]*/,''),'V640H-20V-60Z',fill,{lift:.35,dark:.25,cut:.9})};
-      frame(2.5,594,30,0,C.pink,[[60,4],[74,4.5],[56,3.5],[68,4]],[64,3]);
-      frame(.8,599,40,18,C.mauve,[[50,4],[66,4.5],[58,4],[70,3.5]],[60,3])};
+        sheet(g,lobes(a)+`L${x} ${y}`+crests(x,y,list,600,calm).replace(/^M[^c]*/,''),'V640H-20V-60Z',fill,{lift:.16,dark:1.3,cut:.9,thin:.9})};
+      frame(6,592,31,0,C.peach,[[52,3.5],[70,4],[48,3],[64,3.5]],[58,2.6]);
+      frame(2.5,595.5,30,14,C.pink,[[60,3.5],[74,4],[56,3],[68,3.5]],[64,2.6]);
+      frame(-1.5,599,30,23,C.mauve,[[50,3.5],[66,4],[58,3.5],[70,3]],[60,2.6])};
     end(g,false);end(flip(g,1200),true)}
 })})();

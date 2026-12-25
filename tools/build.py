@@ -3,50 +3,70 @@
 From `themes/<id>/` it writes `out/<id>.theme` and `out/<id>.jpg`, then has the app check the themes:
 set NADAVORIA_EXE to a nadavoria.exe that knows `--check-theme`. Needs Microsoft Edge and Pillow.
 
-A theme is `about.txt` (its name, and a line about it), `look.json`, and either `draw.js` or the
-pictures of pixel art: `scene.px`, `sprites.px` and perhaps `passing.px`.
+A theme is `about.txt` (its name, and a line about it), `look.json`, and either `draw.js` or pixel art:
+`scene.px`, `sprites.px`, perhaps `passing.px`, and `pixel.json` with what these do not say, which is
+the rest of `PixelArt` in the app's src/pack.rs. It ends with an error if anything is missing or wrong.
 """
-import json, os, subprocess, sys, zlib
+import json, os, subprocess, sys, tempfile, zlib
 from pathlib import Path
 
 from record import picture, record
 
 ROOT = Path(__file__).parent.parent
 OUT = ROOT / "out"
-# What the pictures of pixel-art themes do not say; see `PixelArt` in the app's src/pack.rs.
-PIXEL = {
-    "train": {"passing_y": 74, "walker": 36, "goal": True, "fine": 1,
-              "lights": [[30, 119], [92, 119], [126, 134], [150, 121], [204, 119], [276, 120]]},
-    "wayang": {"walker": 12, "goal": True, "fine": 2},
-}
 
 
 def pack(folder):
     name = folder.joinpath("about.txt").read_text("utf8").splitlines()[0]
-    theme = {"format": 1, "id": folder.name, "name": name, "heavy": False, "look": json.loads((folder / "look.json").read_text("utf8"))}
+    read = lambda f: json.loads((folder / f).read_text("utf8"))
+    theme = {"format": 1, "id": folder.name, "name": name, "heavy": False, "look": read("look.json")}
     if (folder / "draw.js").exists():
         theme["drawn"] = json.loads(record(folder))
         theme["heavy"] = "scene" in theme["drawn"]
     else:
         px = {k: folder / f"{k}.px" for k in ("scene", "sprites", "passing")}
-        theme["pixel"] = PIXEL[folder.name] | {k: p.read_bytes().hex() for k, p in px.items() if k != "passing" or p.exists()}
-    return theme["heavy"], zlib.compress(json.dumps(theme, ensure_ascii=False, separators=(",", ":")).encode(), 9)
+        theme["pixel"] = read("pixel.json") | {k: p.read_bytes().hex() for k, p in px.items() if k != "passing" or p.exists()}
+    return theme
+
+
+def check(exe, files):
+    """Prints what the app says of the themes by name, and whether all are fine."""
+    # An older app knows no `--check-theme` and opens its window: with a folder of its own, and not for long.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
+        try:
+            r = subprocess.run([exe, "--check-theme", *files.values()], capture_output=True, timeout=30, env=os.environ | {"NADA_DATA": d})
+        except subprocess.TimeoutExpired:
+            print(f"{exe} did not answer. Does it know --check-theme?")
+            return False
+    said = r.stdout.decode("utf8", "replace")
+    print(said + r.stderr.decode("utf8", "replace"), end="")
+    silent = [n for n in files if not any(l.startswith(f"{n}: ") for l in said.splitlines())]
+    if silent:
+        print(f"{exe} said nothing of {', '.join(silent)}. Does it know --check-theme?")
+    return r.returncode == 0 and not silent
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf8")
     exe = os.environ.get("NADAVORIA_EXE") or sys.exit("Set NADAVORIA_EXE to the program that checks the themes.")
     OUT.mkdir(exist_ok=True)
-    files = []
-    for id in sys.argv[1:] or sorted(p.name for p in (ROOT / "themes").iterdir()):
-        files.append(OUT / f"{id}.theme")
-        heavy, packed = pack(ROOT / "themes" / id)
-        files[-1].write_bytes(packed)
-        print(f"{files[-1]}: {files[-1].stat().st_size / 1024:.1f} KB")
-        # shortcut: pixel art gets no picture yet, until the first such theme moves here.
-        if (ROOT / "themes" / id / "draw.js").exists():
+    ids = sys.argv[1:] or sorted(p.name for p in (ROOT / "themes").iterdir())
+    for id in ids:
+        for kind in ("theme", "jpg"):
+            (OUT / f"{id}.{kind}").unlink(missing_ok=True)
+    files, bare = {}, []
+    for id in ids:
+        folder, file = ROOT / "themes" / id, OUT / f"{id}.theme"
+        theme = pack(folder)
+        file.write_bytes(zlib.compress(json.dumps(theme, ensure_ascii=False, separators=(",", ":")).encode(), 9))
+        print(f"{file}: {file.stat().st_size / 1024:.1f} KB")
+        files[theme["name"]] = file
+        if "drawn" in theme:
             # A scene has no room beside the page in a smaller window.
-            picture(ROOT / "themes" / id, OUT / f"{id}.jpg", 1100 if heavy else 800)
-    # A program with a window prints into a pipe only.
-    check = subprocess.run([exe, "--check-theme", *files], capture_output=True)
-    print(check.stdout.decode("utf8", "replace"), end="")
-    sys.exit(check.returncode)
+            picture(folder, OUT / f"{id}.jpg", 1100 if theme["heavy"] else 800)
+        else:
+            bare.append(id)
+    fine = check(exe, files)
+    if bare:
+        print(f"No shop picture of {', '.join(bare)}: nothing here pictures pixel art yet.")
+    sys.exit(0 if fine and not bare else 1)
