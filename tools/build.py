@@ -16,10 +16,13 @@ ROOT = Path(__file__).parent.parent
 OUT = ROOT / "out"
 
 
+def title(folder):
+    return folder.joinpath("about.txt").read_text("utf8").splitlines()[0]
+
+
 def pack(folder):
-    name = folder.joinpath("about.txt").read_text("utf8").splitlines()[0]
     read = lambda f: json.loads((folder / f).read_text("utf8"))
-    theme = {"format": 1, "id": folder.name, "name": name, "heavy": False, "look": read("look.json")}
+    theme = {"format": 1, "id": folder.name, "name": title(folder), "heavy": False, "look": read("look.json")}
     if (folder / "draw.js").exists():
         theme["drawn"] = json.loads(record(folder))
         theme["heavy"] = "scene" in theme["drawn"]
@@ -49,8 +52,14 @@ def check(exe, files):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf8")
     exe = os.environ.get("NADAVORIA_EXE") or sys.exit("Set NADAVORIA_EXE to the program that checks the themes.")
+    # The app names a theme by its title, so two of the same could not be told apart. All are looked at, built now or not.
+    titles = {}
+    for folder in sorted((ROOT / "themes").iterdir()):
+        other = titles.setdefault(title(folder), folder)
+        if other != folder:
+            sys.exit(f"{other} and {folder} are both called {title(folder)}.")
+    ids = list(dict.fromkeys(sys.argv[1:])) or sorted(p.name for p in (ROOT / "themes").iterdir())
     OUT.mkdir(exist_ok=True)
-    ids = sys.argv[1:] or sorted(p.name for p in (ROOT / "themes").iterdir())
     for id in ids:
         for kind in ("theme", "jpg"):
             (OUT / f"{id}.{kind}").unlink(missing_ok=True)
