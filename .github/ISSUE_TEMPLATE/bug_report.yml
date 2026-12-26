@@ -1,0 +1,25 @@
+name: Problem with a theme
+description: A theme looks wrong, is hard to read or is slow
+labels: [bug]
+body:
+  - type: input
+    id: theme
+    attributes:
+      label: Which theme?
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong?
+      description: A screenshot helps most. Add how large the window is, if that matters.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Nadavoria version, Windows version and display scaling
+      description: Nadavoria's is in Settings → About.
+      placeholder: Nadavoria 0.2.0, Windows 11 24H2, 125 %
+    validations:
+      required: true

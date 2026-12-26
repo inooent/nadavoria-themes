@@ -1,0 +1,21 @@
+name: Theme idea
+description: A new theme, or an idea for one that is here
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would it look like?
+      description: The colours, the player and the floating lyrics. A sketch or picture helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Would you like to make it?
+      options:
+        - "Yes"
+        - "Yes, with some help"
+        - "No, it is only an idea"
+    validations:
+      required: true

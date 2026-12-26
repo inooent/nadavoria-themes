@@ -1,0 +1,29 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  themes:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      NADAVORIA_EXE: ${{ github.workspace }}/nadavoria.exe
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install pillow
+      - run: curl -fsSLO https://github.com/stakova/nadavoria/releases/latest/download/nadavoria.exe
+      # Three at a time.
+      - run: (cd themes && echo *) | xargs -n 1 -P 3 python tools/build.py

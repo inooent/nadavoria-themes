@@ -1,7 +1,7 @@
 # Themes for Nadavoria
 
-Themes for [Nadavoria](https://github.com/stakova/nadavoria), a music player for Windows. They are for versions of the
-app that get their themes from Settings.
+Themes for [Nadavoria](https://github.com/stakova/nadavoria), a music player for Windows. They are for version
+0.2.0 and newer: in the app, open **Settings → Theme**, and choose **Get** under **More themes**.
 
 A **light** theme dresses the player, the page and the floating lyrics, and stands still but for the progress line. It
 costs little more than the app's own look. The two in pixel art, Last Train and Wayang, are light too, but they move, and
@@ -66,8 +66,8 @@ To check a `.theme` file by itself, which prints "fine" or what is wrong with it
 nadavoria.exe --check-theme <file>.theme
 ```
 
-To offer a theme to everybody, open a pull request. The app lists what is in the newest release here, so each release holds
-`index.json` and the `.theme` and `.jpg` files of all themes.
+To offer a theme to everybody, open a pull request, as [CONTRIBUTING.md](CONTRIBUTING.md) says. The app lists what is in
+the newest release here, so each release holds `index.json` and the `.theme` and `.jpg` files of all themes.
 
 ### What to draw
 
