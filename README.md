@@ -103,7 +103,8 @@ The build ends with an error, and says where, if one of these is broken:
 - Nothing lies further than 10,000 units from the origin.
 - The app guesses how long a drawing takes to paint at its own size: at most 20 ms for `bar`, 160 ms for `panel` and 350 ms
   for `float`. Many large shapes over each other, and see-through or clipped ones, cost the most.
-- A drawing has at most 20,000 dashes, and a gradient at most 16 colours.
+- `ground` and `scene` may take 20 seconds by the same guess. A shape has at most 100,000 points, a drawing at most 20,000
+  dashes, and a gradient at most 16 colours.
 
 These nobody checks but you:
 
