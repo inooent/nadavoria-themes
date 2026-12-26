@@ -62,11 +62,12 @@ THEMES.push({
   panel(g){
     const end=(g,right)=>{
       const ink=tint(.75,SURFACE),thin=tint(.42,SURFACE),word=(x,y,s,size)=>letters(x,y,s,size,right);
-      // The scale counts from both ends. Its numbers stop before most windows have their middle, which would cut them.
+      // The scale counts from both ends. Only its first mark has a number: the smallest window, 720 wide, has its middle at 348,
+      // and in some window the middle would cut any number further in.
       const from=176,ticks=(first,step,h)=>range(first,1300,step).map(x=>`M${x} 0v${-h}`).join('');
       fill(g,`M${from} 1V-14H1300V1Z`,SURFACE);line(g,`M${from} 0V-14H1300`,ink,1);
       line(g,ticks(from+10,10,3.5),thin,.9);line(g,ticks(from+50,50,6),ink,1);line(g,ticks(from+100,100,13.5),ink,1);
-      line(g,range(1,4,1).map(i=>word(from+100*i+14,-5,i*10,6.5)).join(''),YELLOW,.9,{'stroke-linecap':'round'});
+      line(g,word(from+114,-5,'10',6.5),YELLOW,.9,{'stroke-linecap':'round'});
       if(right){
         // The gramophone, and how high it is
         gramophone(g,74,0,.19,WHITE,GROUND,.9);
