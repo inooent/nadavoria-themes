@@ -4,8 +4,9 @@ Themes for [Nadavoria](https://github.com/stakova/nadavoria), a music player for
 app that get their themes from Settings.
 
 A **light** theme dresses the player, the page and the floating lyrics, and stands still but for the progress line. It
-costs next to nothing. A **heavy** one also has a scene beside the page that changes with the song, and needs more of
-the processor.
+costs next to nothing. The two in pixel art, Last Train and Wayang, are as light, but they move, and they leave the
+floating lyrics plain. A **heavy** one also has a scene beside the page that changes with the song, and needs more of the
+processor.
 
 ## Light
 
