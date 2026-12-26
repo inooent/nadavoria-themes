@@ -4,9 +4,30 @@ Themes for [Nadavoria](https://github.com/stakova/nadavoria), a music player for
 app that get their themes from Settings.
 
 A **light** theme dresses the player, the page and the floating lyrics, and stands still but for the progress line. It
-costs next to nothing. The two in pixel art, Last Train and Wayang, are as light, but they move, and they leave the
-floating lyrics plain. A **heavy** one also has a scene beside the page that changes with the song, and needs more of the
+costs little more than the app's own look. The two in pixel art, Last Train and Wayang, are light too, but they move, and
+they leave the floating lyrics plain. A **heavy** one also has a scene beside the page that changes with the song, and needs more of the
 processor.
+
+What they need while a song plays, in percent of one processor core, and memory:
+
+| | Processor | More than the app's own look | Memory |
+|---|---|---|---|
+| Nadavoria, the app's own look | 1.2 % | | 19 to 21 MB |
+| Batik Tulis Light | 1.5 % | 0.3 | 24 to 28 MB |
+| Blueprint Light | 1.4 % | 0.2 | 24 to 25 MB |
+| Night Atlas Light | 1.4 % | 0.2 | 24 to 26 MB |
+| Papercut Light | 1.4 % | 0.2 | 24 to 26 MB |
+| Terrarium Light | 1.5 % | 0.3 | 25 to 26 MB |
+| Last Train | 1.7 % | 0.5 | 20 to 21 MB |
+| Wayang | 1.3 % | 0.1 | 20 MB |
+| Batik Tulis | 4.2 % | 3.0 | 30 to 36 MB |
+| Blueprint | 7.5 % | 6.2 | 27 to 29 MB |
+| Night Atlas | 5.1 % | 3.9 | 30 to 33 MB |
+| Papercut | 5.3 % | 4.1 | 34 to 40 MB |
+| Terrarium | 5.6 % | 4.4 | 35 to 41 MB |
+
+Measured on 2026-12-26 with Nadavoria 0.2.0 on a Ryzen 5 8645HS, in a window of 1344 x 892 pixels at 125 % scaling. Each is
+the average of songs at five places, twice, counted in processor cycles. Memory is the private working set.
 
 ## Light
 
@@ -39,6 +60,15 @@ You need Python with Pillow, Microsoft Edge, and a `nadavoria.exe` that knows `-
 
 Without an id, `build.py` builds all themes and lists them in `out/index.json`.
 
+To check a `.theme` file by itself, which prints "fine" or what is wrong with it:
+
+```bash
+nadavoria.exe --check-theme <file>.theme
+```
+
+To offer a theme to everybody, open a pull request. The app lists what is in the newest release here, so each release holds
+`index.json` and the `.theme` and `.jpg` files of all themes.
+
 ### What to draw
 
 `draw.js` adds an object to `THEMES`. Its functions get an SVG group `g` and draw into it with `el(name, attributes, parent)`:
@@ -54,6 +84,10 @@ One unit is one pixel at 100 % scaling. Nothing is stretched: of `panel` and `fl
 end and the right half from the right end, as far as the window goes. A floating window can be higher than 600, so let what
 stands at its sides go on upwards, to about `y` = -3400.
 
+A floating window can also be wider than the drawing. From 1292 units on, the piece of `float` from 456 to 532 units from
+either end is repeated up to the middle, to and fro, so every other time mirrored. Draw no letters, digits or anything with a
+direction there.
+
 A heavy theme has `scene(g)` in place of `ground` and `float`, 1200 x 720, which returns a function as `bar` does.
 
 ### Rules
@@ -67,6 +101,9 @@ The build ends with an error, and says where, if one of these is broken:
 - Only `g`, `path`, `circle`, `ellipse`, `rect`, `line`, `polyline` and `polygon` are used, with clip paths, and gradients
   in `userSpaceOnUse`. There are no masks, filters, blend modes or text.
 - Nothing lies further than 10,000 units from the origin.
+- The app guesses how long a drawing takes to paint at its own size: at most 20 ms for `bar`, 160 ms for `panel` and 350 ms
+  for `float`. Many large shapes over each other, and see-through or clipped ones, cost the most.
+- A drawing has at most 20,000 dashes, and a gradient at most 16 colours.
 
 These nobody checks but you:
 
