@@ -13,6 +13,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The same check as the git hook, for clones that have not switched it on.
+  commits:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - env:
+          RANGE: ${{ github.event.pull_request.base.sha || github.event.before }}..${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          commits=$(git rev-list --no-merges "$RANGE")
+          bad=0
+          for commit in $commits; do
+            git log -1 --format=%B "$commit" > "$RUNNER_TEMP/message"
+            sh .githooks/commit-msg "$RUNNER_TEMP/message" || bad=1
+          done
+          exit $bad
+
   themes:
     runs-on: windows-latest
     timeout-minutes: 15

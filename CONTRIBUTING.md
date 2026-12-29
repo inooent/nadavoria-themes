@@ -12,6 +12,7 @@ You need Windows 11 with Microsoft Edge, Python 3.9 or newer, and `nadavoria.exe
 ```powershell
 git clone https://github.com/stakova/nadavoria-themes.git
 cd nadavoria-themes
+git config core.hooksPath .githooks
 pip install pillow
 $env:NADAVORIA_EXE = "<path to>\nadavoria.exe"
 python tools/build.py papercut-light
@@ -19,6 +20,14 @@ python tools/build.py papercut-light
 
 The last line should end with `Papercut Light: fine`. [Make one](README.md#make-one) in the README says how to draw a theme
 and which rules it must keep.
+
+## Commit messages
+
+Commits, and the titles of pull requests, follow
+[Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary): `type(scope): description`, for example
+`fix(papercut-light): make the words easier to read`. The scope is best the theme's id and may be left out; `!` before
+the colon marks a breaking change. The types are feat, fix, docs, style, refactor, perf, test, build, ci, chore and
+revert. The `git config` line above makes git check this before it commits, and a check on GitHub does it again.
 
 ## Before you open a pull request
 

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Refuses a commit message that is not a Conventional Commit. CI runs it too.
+# Switch it on once in each clone: git config core.hooksPath .githooks
+types='feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'
+first=$(sed -n 1p "$1")
+second=$(sed -n '2{/^#/d;p;}' "$1")
+# Git and GitHub write these themselves.
+case $first in 'Merge '*) exit 0 ;; esac
+if ! printf '%s\n' "$first" | grep -qE "^($types)(\([a-z0-9][a-z0-9./_-]*\))?!?: [^ ]"; then
+    problem='The first line has to be "type(scope): description"; the scope may be left out.'
+elif [ -n "$second" ]; then
+    problem='The second line has to be empty.'
+else
+    exit 0
+fi
+cat >&2 <<END
+Not a Conventional Commit: $first
+$problem
+Types: $(echo "$types" | sed 's/|/, /g'). A breaking change has "!" before the colon.
+Example: fix(papercut-light): make the words easier to read
+https://www.conventionalcommits.org/en/v1.0.0/
+END
+exit 1
